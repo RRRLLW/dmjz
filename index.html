@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>CodeLaunch Pro - 终极代码启动器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #e2e8f0; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 50px -12px rgba(0, 0, 0, 0.8);
+        }
+        .btn-active:active { transform: scale(0.96); }
+        .transition-smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        textarea { caret-color: #38bdf8; }
+        textarea:focus { outline: none; }
+        textarea::-webkit-scrollbar { width: 6px; }
+        textarea::-webkit-scrollbar-track { background: transparent; }
+        textarea::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        textarea::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .placeholder-overlay { pointer-events: none; transition: opacity 0.2s; }
+        textarea:not(:placeholder-shown) + .placeholder-overlay { opacity: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-[url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&amp;w=2000&amp;auto=format&amp;fit=crop')] bg-cover bg-center">
+    
+    <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+
+    <div class="relative w-full max-w-6xl h-[85vh] md:h-[650px] glass-panel rounded-2xl flex flex-col md:flex-row overflow-hidden shadow-2xl ring-1 ring-white/10">
+        
+        <div class="flex-grow flex flex-col border-r border-white/5 bg-[#0b0e14]/60 relative group">
+            
+            <div class="h-12 border-b border-white/5 flex items-center justify-between px-4 bg-[#0b0e14]/80 shrink-0 z-20">
+                <div class="flex items-center gap-2 text-slate-400">
+                    <span class="material-symbols-rounded text-sm text-sky-500">code</span>
+                    <span class="text-xs font-bold tracking-wider">EDITOR</span>
+                </div>
+                <div class="flex gap-1">
+                    <button class="text-xs text-slate-500 hover:text-red-400 px-2 py-1 rounded hover:bg-white/5 transition-colors flex items-center gap-1" onclick="clearEditor()">
+                        <span class="material-symbols-rounded text-[16px]">backspace</span>
+                    </button>
+                    <button class="text-xs text-slate-500 hover:text-sky-400 px-2 py-1 rounded hover:bg-white/5 transition-colors flex items-center gap-1" onclick="pasteCode()">
+                        <span class="material-symbols-rounded text-[16px]">content_paste</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative flex-grow w-full h-full">
+                <textarea id="code-input" class="absolute inset-0 w-full h-full bg-transparent text-slate-200 p-6 text-sm font-mono leading-relaxed resize-none z-10" spellcheck="false" placeholder=" "></textarea>
+                
+                <div class="placeholder-overlay absolute inset-0 flex flex-col items-center justify-center text-slate-600 select-none z-0">
+                    <span class="material-symbols-rounded text-6xl opacity-20 mb-4">html</span>
+                    <p class="text-sm font-medium opacity-50">请在此处粘贴 HTML 代码</p>
+                    <p class="text-xs opacity-30 mt-2">支持 Tailwind, CSS, JS</p>
+                </div>
+            </div>
+
+            <div class="h-8 bg-[#0b0e14]/80 border-t border-white/5 flex items-center px-4 text-[10px] text-slate-500 font-mono shrink-0 z-20 justify-between">
+                <div class="flex gap-3">
+                    <span id="char-count">0 chars</span>
+                    <span>UTF-8</span>
+                </div>
+                <div class="opacity-50">READY</div>
+            </div>
+        </div>
+
+        <div class="w-full md:w-80 bg-[#0f172a] flex flex-col shrink-0 z-30 shadow-xl border-l border-white/5">
+            <div class="p-8 flex-grow flex flex-col">
+                <div class="mb-8">
+                    <h1 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+                        <span class="material-symbols-rounded text-sky-500">rocket_launch</span>
+                        CodeLaunch
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        您的代码已就绪。请选择操作：
+                    </p>
+                </div>
+
+                <div class="space-y-2 mb-6">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">导出文件名</label>
+                    <div class="flex items-center bg-slate-800/80 rounded-xl border border-slate-700 focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 transition-smooth">
+                        <input type="text" id="file-name" value="my_project" class="w-full bg-transparent text-sm text-white px-4 py-3 focus:outline-none placeholder:text-slate-600 font-medium font-mono">
+                        <span class="text-slate-500 text-xs font-mono pr-4 select-none">.html</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 mt-auto">
+                    <button onclick="runPreview()" class="w-full py-3.5 rounded-xl border border-slate-700 hover:border-slate-500 hover:bg-slate-800/50 text-slate-300 hover:text-white font-semibold text-sm transition-smooth btn-active flex items-center justify-center gap-2 group">
+                        <span class="material-symbols-rounded text-lg group-hover:scale-110 transition-transform text-sky-400">preview</span>
+                        浏览器预览
+                    </button>
+
+                    <button onclick="downloadUserCode()" class="w-full py-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-900/30 transition-smooth btn-active flex items-center justify-center gap-2 group relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                        <span class="material-symbols-rounded relative z-10">download</span>
+                        <span class="relative z-10">打包并下载文件</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 text-center border-t border-white/5 bg-[#0b0f19]">
+                <p class="text-[10px] text-slate-600 font-mono">SECURE • CLIENT-SIDE ONLY</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('code-input');
+        const fileNameInput = document.getElementById('file-name');
+        const charCount = document.getElementById('char-count');
+
+        window.onload = () => editor.focus();
+
+        editor.addEventListener('input', () => {
+            charCount.innerText = `${editor.value.length} chars`;
+        });
+
+        async function pasteCode() {
+            try {
+                const text = await navigator.clipboard.readText();
+                editor.value = text;
+                editor.dispatchEvent(new Event('input'));
+            } catch (err) {
+                alert('请使用 Ctrl+V 手动粘贴');
+                editor.focus();
+            }
+        }
+
+        function clearEditor() {
+            if (editor.value && confirm('确定要清空所有代码吗？')) {
+                editor.value = '';
+                editor.dispatchEvent(new Event('input'));
+                editor.focus();
+            }
+        }
+
+        function getSafeFileName() {
+            const raw = fileNameInput.value.trim() || 'project';
+            return raw.replace(/[^a-zA-Z0-9_\-\u4e00-\u9fa5]/g, '_');
+        }
+
+        function runPreview() {
+            const code = editor.value;
+            if (!code.trim()) {
+                shakeInput();
+                return;
+            }
+            const blob = new Blob([code], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+
+        function downloadUserCode() {
+            const code = editor.value;
+            if (!code.trim()) {
+                shakeInput();
+                return;
+            }
+            const name = getSafeFileName() + '.html';
+            downloadString(code, name, 'text/html');
+            showSuccessBtn(document.activeElement);
+        }
+
+        function downloadString(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function shakeInput() {
+            editor.classList.add('bg-red-500/10');
+            setTimeout(() => editor.classList.remove('bg-red-500/10'), 300);
+            editor.focus();
+        }
+
+        function showSuccessBtn(btn) {
+            if (!btn || btn.tagName !== 'BUTTON') return;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<span class="material-symbols-rounded animate-bounce">check_circle</span> <span class="font-bold relative z-10">已下载</span>`;
+            setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                downloadUserCode();
+            }
+        });
+    </script>
+</body></html>
